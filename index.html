@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacuum Hero</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Vacuum Hero game"></canvas>
+
+<section id="title" class="screen">
+  <h1 class="sr">Vacuum Hero</h1>
+  <canvas id="logo" aria-hidden="true"></canvas>
+  <div class="foot">
+    <button class="big" data-go="hero">Play</button>
+    <p>The house is a mess and guests are on their way!</p>
+  </div>
+</section>
+
+<section id="hero" class="screen">
+  <h2>Pick your hero</h2>
+  <div id="heroes" class="lineup" role="group" aria-label="Heroes"></div>
+  <div class="info" aria-live="polite"><strong id="heroName"></strong><span id="heroPerk"></span></div>
+  <nav><button data-go="title">Back</button><button class="big" data-go="vac">Next</button></nav>
+</section>
+
+<section id="vac" class="screen">
+  <h2>Pick your vacuum</h2>
+  <div id="vacs" class="rack" role="group" aria-label="Vacuums"></div>
+  <nav><button data-go="hero">Back</button><button class="big" data-go="room">Next</button></nav>
+</section>
+
+<section id="room" class="screen">
+  <h2>Pick a room to clean</h2>
+  <div id="house" class="house" role="group" aria-label="Rooms"></div>
+  <nav><button data-go="vac">Back</button><div id="diffs" class="diffs" role="group" aria-label="How hard"></div><button class="big" id="startBtn">Clean!</button></nav>
+</section>
+
+<section id="pause" class="screen over">
+  <div class="panel">
+    <h2>Paused</h2>
+    <dl class="keys"><dt>Arrows or WASD</dt><dd>Walk</dd><dt>F or J (hold)</dt><dd>Vacuum</dd><dt>Space</dt><dd>Jump and stomp</dd><dt>Esc or P</dt><dd>Pause</dd></dl>
+    <button class="big" id="resume">Keep cleaning</button>
+    <button id="restart">Start this room again</button>
+    <button data-go="room">Pick another room</button>
+  </div>
+</section>
+
+<section id="end" class="screen over">
+  <div class="panel">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <canvas id="endHero" width="360" height="280" aria-hidden="true"></canvas>
+    <div id="stars" class="stars"></div>
+    <dl id="stats" class="keys"></dl>
+    <button class="big" id="again">Play again</button>
+    <div class="pair"><button data-go="room">Pick another room</button><button data-go="hero">Change hero</button></div>
+  </div>
+</section>
+
+<div id="tools"><button id="pauseBtn">Pause</button><button id="musicBtn"></button><button id="sfxBtn"></button></div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
