@@ -30,7 +30,7 @@ const Sound = (() => {
   }
   function init() {
     if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; graph(new C()); setInterval(tick, 40); }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running') ac.resume(); // iPhones also use 'interrupted', after a call or switching apps
   }
   function tone(bus, type, f0, f1, t, dur, vol, atk = 0.005) {
     const o = ac.createOscillator(), g = ac.createGain();

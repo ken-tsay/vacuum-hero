@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vacuum Hero</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="game" aria-label="Vacuum Hero game"></canvas>
+<div id="touch" aria-hidden="true"><div id="stick"><i></i></div><div id="tVac" class="tb">Vacuum</div><div id="tJump" class="tb">Jump</div></div>
 
 <section id="title" class="screen">
   <h1 class="sr">Vacuum Hero</h1>
@@ -40,7 +41,8 @@
 <section id="pause" class="screen over">
   <div class="panel">
     <h2>Paused</h2>
-    <dl class="keys"><dt>Arrows or WASD</dt><dd>Walk</dd><dt>F or J (hold)</dt><dd>Vacuum</dd><dt>Space</dt><dd>Jump and stomp</dd><dt>Esc or P</dt><dd>Pause</dd></dl>
+    <dl class="keys kbd"><dt>Arrows or WASD</dt><dd>Walk</dd><dt>F or J (hold)</dt><dd>Vacuum</dd><dt>Space</dt><dd>Jump and stomp</dd><dt>Esc or P</dt><dd>Pause</dd></dl>
+    <dl class="keys thumbs"><dt>Slide left thumb</dt><dd>Walk</dd><dt>Hold Vacuum</dt><dd>Clean up</dd><dt>Tap Jump</dt><dd>Jump and stomp</dd></dl>
     <button class="big" id="resume">Keep cleaning</button>
     <button id="restart">Start this room again</button>
     <button data-go="room">Pick another room</button>
@@ -59,6 +61,7 @@
   </div>
 </section>
 
+<div id="safe" aria-hidden="true"></div>
 <div id="tools"><button id="pauseBtn">Pause</button><button id="musicBtn"></button><button id="sfxBtn"></button></div>
 
 <script src="js/data.js"></script>

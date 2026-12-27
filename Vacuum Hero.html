@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vacuum Hero</title>
 <style>
 :root { --ink: #2a1a4a; --sun: #ffc928; --tomato: #ff5a3c; --sky: #8fe0f0; --cream: #fff3c9; --grass: #25c26e; --grape: #6b3fe0; }
 * { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--ink); font-family: "Arial Rounded MT Bold", "Varela Round", Nunito, "Trebuchet MS", sans-serif; user-select: none; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--ink); font-family: "Arial Rounded MT Bold", "Varela Round", Nunito, "Trebuchet MS", sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; touch-action: manipulation; overscroll-behavior: none; }
 canvas { display: block; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -15,14 +15,13 @@ canvas { display: block; }
 .screen.on { display: flex; }
 h2 { font-size: clamp(28px, 5.4vh, 50px); font-weight: 400; line-height: 1.1; }
 button { font: inherit; color: var(--ink); background: #fff; border: 4px solid var(--ink); border-radius: 16px; padding: 10px 20px; font-size: 19px; cursor: pointer; box-shadow: 0 5px 0 var(--ink); }
-button:hover { background: var(--cream); }
+@media (hover: hover) { button:hover { background: var(--cream); } button.big:hover { background: #ffd95e; } }
 button:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
 button:focus-visible { outline: 5px solid var(--grape); outline-offset: 3px; }
 button.big { background: var(--sun); font-size: 27px; padding: 12px 42px; }
-button.big:hover { background: #ffd95e; }
 nav { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(1160px, 100%); }
 
-#title { padding: 0; background: var(--grass); }
+#title { touch-action: none; padding: 0; background: var(--grass); }
 #logo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .foot { margin-top: auto; z-index: 1; text-align: center; padding-bottom: 6vh; display: grid; gap: 20px; justify-items: center; pointer-events: none; }
 .foot button { pointer-events: auto; font-size: 38px; padding: 14px 74px; }
@@ -88,10 +87,79 @@ nav { margin-top: auto; display: flex; align-items: center; justify-content: spa
 #pauseBtn { display: none; } .playing #pauseBtn { display: block; }
 @media (max-width: 900px) { .house { grid-template-columns: 1fr 1fr 140px; } .goal { font-size: 13px; padding: 8px; } #tools button { font-size: 12px; padding: 5px 8px; } .lineup span { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* touch controls: a thumb stick on the left, two buttons on the right */
+:root { --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); }
+.screen { padding: max(3vh, var(--t)) max(3vw, var(--r)) max(2.6vh, var(--b)) max(3vw, var(--l)); }
+#title { padding: 0 0 var(--b); }
+#safe { position: fixed; visibility: hidden; padding: var(--t) var(--r) var(--b) var(--l); }
+#touch { position: fixed; inset: 0; display: none; touch-action: none; }
+.touch.playing #touch { display: block; }
+#stick { position: absolute; left: calc(var(--l) + 28px); bottom: calc(var(--b) + 34px); width: 124px; height: 124px; border-radius: 50%; background: #ffffff40; border: 4px solid #2a1a4a99; opacity: .75; pointer-events: none; }
+#stick.on { opacity: 1; }
+#stick i { position: absolute; inset: 28px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); }
+.tb { position: absolute; display: grid; place-items: center; border-radius: 50%; border: 4px solid var(--ink); font-size: 18px; opacity: .88; pointer-events: none; box-shadow: 0 5px 0 var(--ink); }
+.tb.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); opacity: 1; }
+#tVac { right: calc(var(--r) + 20px); bottom: calc(var(--b) + 26px); width: 108px; height: 108px; background: var(--sun); }
+#tJump { right: calc(var(--r) + 112px); bottom: calc(var(--b) + 116px); width: 84px; height: 84px; background: #7dffb2; }
+.touch.playing #musicBtn, .touch.playing #sfxBtn, .thumbs, .touch .kbd { display: none; }
+.touch .thumbs { display: grid; }
+#tools { top: max(14px, var(--t)); right: max(16px, var(--r)); }
+.touch #tools button { font-size: 14px; padding: 9px 12px; min-height: 40px; }
+
+/* phones held upright */
+@media (max-width: 600px) {
+  .screen { padding: calc(max(12px, var(--t)) + 50px) 14px calc(max(10px, var(--b)) + 6px); gap: 12px; }
+  #title, .over { padding-top: 0; } #title { padding: 0; } .over { padding: calc(max(12px, var(--t)) + 50px) 14px max(12px, var(--b)); }
+  h2 { font-size: 28px; } button.big { font-size: 22px; padding: 10px 28px; } nav { gap: 10px; flex-wrap: wrap; }
+  .foot p { font-size: 17px; margin: 0 14px; } .foot button.big { font-size: 34px; padding: 14px 64px; }
+  .lineup { grid-template-columns: repeat(3, 1fr); gap: 2px 6px; } .lineup canvas { width: min(100%, 12.5vh); margin-top: -1.6vh; } .lineup span { font-size: 14px; padding: 2px 8px; white-space: nowrap; } .lineup button:last-child { grid-column: 2; }
+  .info { padding: 8px 14px; font-size: 16px; border-radius: 14px; } .info strong { display: block; margin: 0; font-size: 21px; }
+  .rack { grid-template: repeat(3, minmax(0, 1fr)) / 1fr; gap: 10px; border-top: 0; }
+  .rack button { display: grid; grid-template: auto auto auto auto / 92px 1fr; align-content: center; gap: 5px 14px; padding: 8px 14px; border-top: 4px solid var(--ink); border-radius: 20px; text-align: left; position: relative; }
+  .rack canvas { position: absolute; left: 12px; top: 8px; width: 92px; height: calc(100% - 16px); } .rack button > :not(canvas) { grid-column: 2; }
+  .rack b { font-size: 21px; } .rack p { font-size: 14px; min-height: 0; } .meter { grid-template-columns: 84px 1fr; font-size: 14px; gap: 6px; } .meter u { height: 13px; }
+  .house { grid-template: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) / 1fr 1fr; gap: 8px; }
+  .house [data-id=dad] { grid-area: 2 / 1; border-top-left-radius: 34px; } .house [data-id=play] { grid-area: 2 / 2; border-top-right-radius: 34px; }
+  .house [data-id=living] { grid-area: 3 / 1; } .house [data-id=kitchen] { grid-area: 3 / 2; } .house [data-id=basement] { grid-area: 4 / 1 / 5 / 3; }
+  .house [data-id=moon] { grid-area: 1 / 2; height: 100%; width: auto; max-width: 100%; justify-self: center; } .house [data-id=moon] span { font-size: 13px; }
+  .house span { font-size: 14px; padding: 3px 8px; } .house em { letter-spacing: 0; }
+  .goal { grid-area: 1 / 1; font-size: 12.5px; line-height: 1.25; padding: 7px 10px; align-self: center; border-radius: 14px; }
+  #room .diffs { order: -1; width: 100%; } #room .diffs button { flex: 1; padding: 9px 4px; font-size: 17px; }
+  .playing #tools { top: calc(var(--t) + min(88px, 21vw)); }
+  .panel { padding: 16px 18px; border-radius: 24px; } .keys { font-size: 16px; gap: 5px 12px; }
+}
+/* phones held sideways */
+@media (max-height: 480px) and (min-width: 601px) {
+  .screen { padding-top: max(10px, var(--t)); padding-bottom: max(9px, var(--b)); gap: 7px; }
+  #title { padding: 0; } h2 { font-size: 24px; } button { font-size: 16px; padding: 7px 14px; } button.big { font-size: 20px; padding: 7px 28px; }
+  .foot { gap: 8px; padding-bottom: 14px; } .foot p { font-size: 15px; padding: 4px 14px; } .foot button.big { font-size: 26px; padding: 8px 54px; }
+  .lineup canvas { width: min(100%, 25vh); } .lineup span { font-size: 14px; padding: 1px 10px; }
+  .info { position: absolute; bottom: max(9px, var(--b)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 280px - var(--l) - var(--r)); padding: 5px 14px; font-size: 14px; border-radius: 14px; } .info strong { font-size: 18px; margin-right: 8px; }
+  .rack { gap: 12px; border-top-width: 8px; } .rack button { padding: 0 12px 7px; gap: 3px; border-radius: 0 0 22px 22px; } .rack b { font-size: 18px; } .rack p { font-size: 13px; line-height: 1.25; min-height: 0; } .meter { grid-template-columns: 82px 1fr; font-size: 13px; gap: 6px; } .meter u { height: 11px; border-width: 2px; }
+  .house { grid-template: repeat(3, minmax(0, 1fr)) / 1fr 1fr 170px; gap: 6px; } .house span { font-size: 13px; padding: 1px 8px; border-top-width: 3px; } .house button { border-width: 4px; }
+  .house [data-id=dad] { border-top-left-radius: 26px; } .house [data-id=play] { border-top-right-radius: 26px; } .house [data-id=moon] { width: auto; height: 100%; justify-self: center; } .house [data-id=moon] span { font-size: 11px; bottom: 12%; border-bottom-width: 3px; }
+  .goal { font-size: 12px; line-height: 1.3; padding: 6px 10px; border-radius: 12px; }
+  .rack, .house { margin-top: 6px; }
+  .panel { width: min(700px, 100%); grid-template-columns: 1fr 1fr; gap: 7px 20px; padding: 12px 20px; border-radius: 22px; align-items: center; } .panel p { font-size: 15px; line-height: 1.25; }
+  #pause h2 { grid-column: 1 / 3; } #pause .keys { grid-area: 2 / 1 / 5 / 2; font-size: 15px; }  #pause button { grid-column: 2; }
+  #endTitle { grid-area: 1 / 1; } #endText { grid-area: 2 / 1; } #endHero { grid-area: 3 / 1 / 5 / 2; } #stars { grid-area: 1 / 2 / 3 / 3; } #stats { grid-area: 3 / 2; } #again { grid-area: 4 / 2; } #end .pair { grid-area: 5 / 1 / 6 / 3; } .stars div::before { font-size: 42px; }
+}
+@media (max-width: 600px), (max-height: 480px) { #end.on ~ #tools { display: none; } }
+/* small phones held upright */
+@media (max-width: 600px) and (max-height: 620px) {
+  .screen { gap: 8px; } h2 { font-size: 24px; } button.big { font-size: 20px; padding: 8px 24px; }
+  .lineup canvas { width: min(100%, 11.5vh); } .info { padding: 5px 14px; font-size: 15px; } .info strong { font-size: 18px; }
+  .rack { gap: 8px; } .rack button { gap: 2px 14px; padding: 4px 14px; } .rack b { font-size: 18px; } .rack p { font-size: 13px; line-height: 1.2; }
+  .house { grid-template-rows: minmax(0, 2.1fr) repeat(3, minmax(0, 1fr)); gap: 6px; } .house span { font-size: 13px; padding: 1px 6px; white-space: nowrap; } .house [data-id=moon] span { white-space: normal; }
+  .goal { font-size: 11.5px; line-height: 1.2; padding: 5px 9px; } .goal ul { margin-top: 3px; } #room .diffs button { padding: 6px 4px; font-size: 16px; }
+  #end .panel { padding: 10px 16px; gap: 6px; } #end.over { padding-top: 10px; } .panel p { font-size: 15px; line-height: 1.25; } #endHero { width: 116px !important; height: 90px !important; } .stars div::before { font-size: 42px; } .pair button { font-size: 15px; padding: 7px 6px; }
+}
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="Vacuum Hero game"></canvas>
+<div id="touch" aria-hidden="true"><div id="stick"><i></i></div><div id="tVac" class="tb">Vacuum</div><div id="tJump" class="tb">Jump</div></div>
 
 <section id="title" class="screen">
   <h1 class="sr">Vacuum Hero</h1>
@@ -124,7 +192,8 @@ nav { margin-top: auto; display: flex; align-items: center; justify-content: spa
 <section id="pause" class="screen over">
   <div class="panel">
     <h2>Paused</h2>
-    <dl class="keys"><dt>Arrows or WASD</dt><dd>Walk</dd><dt>F or J (hold)</dt><dd>Vacuum</dd><dt>Space</dt><dd>Jump and stomp</dd><dt>Esc or P</dt><dd>Pause</dd></dl>
+    <dl class="keys kbd"><dt>Arrows or WASD</dt><dd>Walk</dd><dt>F or J (hold)</dt><dd>Vacuum</dd><dt>Space</dt><dd>Jump and stomp</dd><dt>Esc or P</dt><dd>Pause</dd></dl>
+    <dl class="keys thumbs"><dt>Slide left thumb</dt><dd>Walk</dd><dt>Hold Vacuum</dt><dd>Clean up</dd><dt>Tap Jump</dt><dd>Jump and stomp</dd></dl>
     <button class="big" id="resume">Keep cleaning</button>
     <button id="restart">Start this room again</button>
     <button data-go="room">Pick another room</button>
@@ -143,6 +212,7 @@ nav { margin-top: auto; display: flex; align-items: center; justify-content: spa
   </div>
 </section>
 
+<div id="safe" aria-hidden="true"></div>
 <div id="tools"><button id="pauseBtn">Pause</button><button id="musicBtn"></button><button id="sfxBtn"></button></div>
 
 <script>
@@ -295,7 +365,7 @@ const Sound = (() => {
   }
   function init() {
     if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; graph(new C()); setInterval(tick, 40); }
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state !== 'running') ac.resume(); // iPhones also use 'interrupted', after a call or switching apps
   }
   function tone(bus, type, f0, f1, t, dur, vol, atk = 0.005) {
     const o = ac.createOscillator(), g = ac.createGain();
@@ -748,7 +818,7 @@ const Game = (() => {
   // ---- one moment of the game ----
   function update(dt) {
     if (!G) return; G.t += dt; effects(dt);
-    if (G.state === 'ready') { G.ready -= dt; if (G.ready <= 0) { G.state = 'play'; tip('move', 'Walk with the arrow keys or W A S D'); } camera(dt); return; }
+    if (G.state === 'ready') { G.ready -= dt; if (G.ready <= 0) { G.state = 'play'; tip('move', view.touch ? 'Slide your thumb on the left side to walk' : 'Walk with the arrow keys or W A S D'); } camera(dt); return; }
     if (G.state === 'win' || G.state === 'lose') { G.endT -= dt; Sound.vacuum(false); camera(dt); if (G.endT <= 0 && !G.told) { G.told = true; onEnd(result()); } return; }
     const was = Math.ceil(G.time); G.time -= dt; const now = Math.ceil(G.time);
     if (now !== was) { if (now === 30) { Sound.speed(1.18); text(G.p.x, G.p.y - 120, '30 seconds left!', '#ffd23f', 1.5); } if (now <= 10 && now > 0) Sound.fx('tick'); }
@@ -760,7 +830,8 @@ const Game = (() => {
     if (!G.mess.length && G.state === 'play') { if (!G.boss && !G.bossDone) bossIn(); else if (G.bossDone) finish('win'); }
     camera(dt);
   }
-  function camera(dt) { const w = view.w, h = view.h, p = G.p, tx = clamp(p.x + p.vx * .25 - w / 2, -70, Math.max(-70, G.R.W - w + 70)), ty = clamp(p.y - 40 + p.vy * .2 - h / 2, -104, Math.max(-104, G.R.H - h + 70)), k = dt >= 1 ? 1 : 1 - Math.exp(-dt * 5); G.cam.x += (tx - G.cam.x) * k; G.cam.y += (ty - G.cam.y) * k; if (G.R.W < w) G.cam.x = (G.R.W - w) / 2; }
+  function camera(dt) { // pad is how far past each wall we may look, so walls never hide behind the score or the touch buttons
+    const { w, h, pad: q } = view, p = G.p, tx = clamp(p.x + p.vx * .25 - w / 2, -q.x, Math.max(-q.x, G.R.W - w + q.x)), ty = clamp(p.y - 40 + p.vy * .2 - (h + q.mid) / 2, -q.t, Math.max(-q.t, G.R.H - h + q.b)), k = dt >= 1 ? 1 : 1 - Math.exp(-dt * 5); G.cam.x += (tx - G.cam.x) * k; G.cam.y += (ty - G.cam.y) * k; if (G.R.W < w) G.cam.x = (G.R.W - w) / 2; }
   function slide(o, nx, ny, r) { let hit = false; if (!blocked(nx, o.y, r)) o.x = nx; else hit = true; if (!blocked(o.x, ny, r)) o.y = ny; else hit = true; return hit; }
 
   function player(dt) {
@@ -781,9 +852,9 @@ const Game = (() => {
     for (const e of foes) { if (e.gone || e.pop > 0) continue; const d = Math.hypot(e.x - p.x, (e.y - p.y) * 1.15), top = (e.z || 0) + e.h;
       if (p.z > 6 && p.vz < 0 && p.z < top + 16 && d < e.r + 32) { stomp(e); break; }
       if (p.vz <= 0 && p.z < top * .5 && d < e.r + (e.type === 'boss' ? 12 : 15) && p.inv <= 0 && !(e.stun > 0) && e.cool <= 0) { touch(e); break; }
-      if (e.type !== 'brick' && e.type !== 'boss' && p.z < 5 && d < 190 && p.inv <= 0) tip('jump', 'Press Space to jump. Land on top of toys, pets and Mom!'); }
+      if (e.type !== 'brick' && e.type !== 'boss' && p.z < 5 && d < 190 && p.inv <= 0) tip('jump', (view.touch ? 'Tap Jump!' : 'Press Space to jump.') + ' Land on top of toys, pets and Mom!'); }
     const D = G.R.dock, on = Math.hypot(p.x - D[0], (p.y - D[1]) * 1.5) < 82; G.onDock = on && p.z <= 0;
-    if (G.onDock && G.battery < 100) { if (!G.charging) { G.charging = true; G.stats.docks++; } G.battery = Math.min(100, G.battery + 36 * (G.hero.charge || 1) * dt); if (Math.random() < dt * 14) part(p.x + rand(-50, 50), p.y + rand(-25, 25), 'zap', { vz: 120, life: .5 }); if (G.battery >= 100) { G.charging = false; G.dead = false; Sound.fx('full'); text(p.x, p.y - 100, 'Fully charged!', '#7dffb2'); } } else G.charging = false;
+    if (G.onDock && G.battery < 100) { if (!G.charging) { G.charging = true; G.from = G.battery; G.stats.docks++; } G.battery = Math.min(100, G.battery + 36 * (G.hero.charge || 1) * dt); if (Math.random() < dt * 14) part(p.x + rand(-50, 50), p.y + rand(-25, 25), 'zap', { vz: 120, life: .5 }); if (G.battery >= 100) { G.charging = false; G.dead = false; if (G.from < 90) { Sound.fx('full'); text(p.x, p.y - 100, 'Fully charged!', '#7dffb2'); } } } else G.charging = false;
   }
   function stomp(e) {
     const p = G.p; p.vz = 470 * Math.sqrt(G.R.gravity ? .72 : 1); p.air++; p.inv = Math.max(p.inv, .35); shake(7); Sound.fx('boing', p.air); G.waves.push({ x: e.x, y: e.y, t: 0 });
@@ -813,7 +884,7 @@ const Game = (() => {
     p.on = input.vac && p.dizzy <= 0 && p.stuck <= 0 && (G.battery > 0 && !G.dead || G.turbo > 0); if (input.vac && G.dead && G.t - (G.deadT || 0) > 1.2) { G.deadT = G.t; Sound.fx('low'); text(p.x, p.y - 100, 'Battery empty!', '#ff8a9a'); }
     const nx = p.x + Math.cos(p.a) * 58, ny = p.y + Math.sin(p.a) * 46, range = V.range * (G.hero.range || 1) * (G.turbo > 0 ? 1.3 : 1); let load = 0;
     for (const m of G.mess) m.tug = Math.max(0, m.tug - dt * 6);
-    if (!G.p.on && G.t > 5 && G.mess.some(m => dist(m, p) < 130)) tip('vac', 'Hold F (or J) to vacuum. Point at the mess!');
+    if (!G.p.on && G.t > 5 && G.mess.some(m => dist(m, p) < 130)) tip('vac', (view.touch ? 'Hold the Vacuum button.' : 'Hold F (or J) to vacuum.') + ' Point at the mess!');
     if (p.on) {
       if (G.turbo <= 0) { const d = V.drain * (G.hero.drain || 1) * dt; G.battery -= d; G.stats.drained += d; if (G.battery < 25 && !G.lowSaid) { G.lowSaid = true; Sound.fx('low'); tip('dock', 'Battery is low. Stand on the blue charging pad to fill it up.'); } if (G.battery <= 0) { G.battery = 0; G.dead = true; Sound.fx('dead'); text(p.x, p.y - 100, 'Out of power! Find the charging pad', '#ff8a9a', 1.2); } }
       if (p.z < 30) wipe(nx, ny, 80 * (G.hero.range || 1) * (G.turbo > 0 ? 1.4 : 1));
@@ -883,9 +954,23 @@ const Game = (() => {
   }
 
   // ---- drawing ----
-  const view = { w: 1280, h: 720, k: 1 };
-  function resize(cv) { const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight; cv.width = W * dpr; cv.height = H * dpr; view.k = Math.max(H / 720, W / 1500) * dpr; if (W / H < 1.2) view.k = Math.min(view.k, W / 860 * dpr); view.w = cv.width / view.k; view.h = cv.height / view.k; if (G) camera(1); }
+  // hud is the drawing space for the score, clock and map. On a touch screen it has its own scale so the words stay readable.
+  const view = { w: 1280, h: 720, k: 1, touch: false, pad: { x: 70, t: 104, b: 70, mid: 0 }, hud: { x: 0, y: 0, w: 1280, h: 720, k: 1, tall: false } };
+  function resize(cv, inset = { l: 0, r: 0, t: 0, b: 0 }) {
+    const dpr = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+    let k = Math.max(H / 720, W / 1500); if (W / H < 1.2) k = Math.min(k, W / 860); if (view.touch) k = Math.max(k, .64);
+    view.k = k * dpr; view.w = W / k; view.h = H / k; view.pad = { x: 70, t: 104, b: 70, mid: 0 };
+    if (view.touch) {
+      const w = W - inset.l - inset.r, tall = w < H, u = Math.min(1.1, tall ? w / 520 : Math.max(.72, H / 500));
+      view.hud = { x: inset.l * dpr, y: inset.t * dpr, w: w / u, h: (H - inset.t - inset.b) / u, k: u * dpr, tall };
+      const top = (inset.t + (tall ? 176 : 100) * u) / k, low = (inset.b + (tall ? 200 : 50)) / k; view.pad = { x: tall ? 70 : 150, t: top, b: low, mid: tall ? top - low : 0 };
+    } else view.hud = { x: 0, y: 0, w: view.w, h: view.h, k: view.k, tall: false };
+    if (G) camera(1);
+  }
   function say(c, x, y, s) { c.font = `19px ${FONT}`; const w = c.measureText(s).width + 26; x = clamp(x, G.cam.x + w / 2 + 8, G.cam.x + view.w - w / 2 - 8); c.beginPath(); c.roundRect(x - w / 2, y - 38, w, 34, 14); Art.ink(c, '#fff'); Art.poly(c, [[x - 7, y - 6], [x + 7, y - 6], [x, y + 6]], '#fff', 0); c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y - 20); }
+  function wrap(c, s, max) { const out = ['']; for (const w of s.split(/\s+/)) { const l = out[out.length - 1], n = l ? l + ' ' + w : w; if (l && c.measureText(n).width > max) out.push(w); else out[out.length - 1] = n; } return out; }
+  function lines(c, s, x, y, size, col, max) { c.font = `${size}px ${FONT}`; wrap(c, s, max).forEach((l, i) => outlined(c, l, x, y + i * size * 1.35, size, col)); }
+  function big(c, s, x, y, size, col, max) { c.font = `${size}px ${FONT}`; outlined(c, s, x, y, size * Math.min(1, max / (c.measureText(s).width + size * .3)), col); }
   function outlined(c, s, x, y, size, col, al = 'center') { c.font = `${size}px ${FONT}`; c.textAlign = al; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = size * .3; c.strokeStyle = INK; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); }
   function drawPart(c, q) {
     const u = q.t / q.life, y = q.y - q.z; c.globalAlpha = 1;
@@ -915,28 +1000,34 @@ const Game = (() => {
     for (const m of G.mess) if (m.tug > 0 && m.hp < m.max) { const u = 1 - m.hp / m.max; rr(c, m.x - 24, m.y - 48, 48, 11, 5, '#fff', 2.5); rr(c, m.x - 22, m.y - 46, 44 * u, 7, 3, m.lvl > G.V.power && G.turbo <= 0 ? '#ff7a3c' : '#25c26e', 0); }
     if (G.boss) { const b = G.boss, bw = 130; rr(c, b.x - bw / 2, b.y - b.z - 160 * b.s, bw, 16, 8, '#fff'); rr(c, b.x - bw / 2 + 3, b.y - b.z - 160 * b.s + 3, Math.max(4, (bw - 6) * b.hp / b.max), 10, 5, '#ff3c5f', 0); }
     G.parts.forEach(q => drawPart(c, q)); for (const e of G.foes) if (e.say) say(c, e.x, e.y - e.h - 18, e.say.s);
-    for (const q of G.texts) { const u = q.t / 1.3; c.globalAlpha = Math.min(1, (1 - u) * 3); const s = (q.t < .12 ? .6 + q.t * 4 : 1) * 24 * q.big; c.font = `${s}px ${FONT}`; const hw = c.measureText(q.s).width / 2 + 10; outlined(c, q.s, clamp(q.x, cx + hw, cx + w - hw), Math.max(cy + 96, q.y) - u * 46, s, q.col); c.globalAlpha = 1; }
-    c.restore(); hud(c, w, h);
+    for (const q of G.texts) { const u = q.t / 1.3; c.globalAlpha = Math.min(1, (1 - u) * 3); const s = (q.t < .12 ? .6 + q.t * 4 : 1) * 24 * q.big; c.font = `${s}px ${FONT}`; const hw = c.measureText(q.s).width / 2 + 10; outlined(c, q.s, clamp(q.x, cx + hw, cx + w - hw), Math.max(cy + view.pad.t - 8, q.y) - u * 46, s, q.col); c.globalAlpha = 1; }
+    c.restore(); edges(c, w, h); const u = view.hud; c.setTransform(u.k, 0, 0, u.k, u.x, u.y); hud(c, u.w, u.h);
   }
-  function hud(c, w, h) {
-    const p = G.p, t = G.t;
+  function edges(c, w, h) {
+    const t = G.t;
     if (G.flash > 0) { c.fillStyle = `rgba(255,60,95,${G.flash})`; c.fillRect(0, 0, w, h); }
     // arrows to the last few messes
-    const left = G.mess.length; if (G.state === 'play' && left <= 6) for (const m of G.boss ? [G.boss] : G.mess) { const x = m.x - G.cam.x, y = m.y - G.cam.y; if (x > 20 && x < w - 20 && y > 20 && y < h - 20) continue; const a = Math.atan2(y - h / 2, x - w / 2), q = Math.min((w / 2 - 60) / Math.abs(Math.cos(a) || .001), (h / 2 - 100) / Math.abs(Math.sin(a) || .001)); c.save(); c.translate(w / 2 + Math.cos(a) * q, h / 2 + Math.sin(a) * q); c.rotate(a); const s = 1 + Math.sin(t * 6) * .12; c.scale(s, s); Art.poly(c, [[-14, -18], [20, 0], [-14, 18], [-6, 0]], '#ffd23f', 4); c.restore(); }
+    if (G.state === 'play' && G.mess.length <= 6) for (const m of G.boss ? [G.boss] : G.mess) { const x = m.x - G.cam.x, y = m.y - G.cam.y; if (x > 20 && x < w - 20 && y > 20 && y < h - 20) continue; const a = Math.atan2(y - h / 2, x - w / 2), q = Math.min((w / 2 - 60) / Math.abs(Math.cos(a) || .001), (h / 2 - 100) / Math.abs(Math.sin(a) || .001)); c.save(); c.translate(w / 2 + Math.cos(a) * q, h / 2 + Math.sin(a) * q); c.rotate(a); const s = 1 + Math.sin(t * 6) * .12; c.scale(s, s); Art.poly(c, [[-14, -18], [20, 0], [-14, 18], [-6, 0]], '#ffd23f', 4); c.restore(); }
+  }
+  function hud(c, w, h) {
+    const p = G.p, t = G.t, left = G.mess.length, touch = view.touch, tall = view.hud.tall;
     // hearts and battery
     rr(c, 16, 14, Math.max(262, 30 + p.max * 34), 92, 18, '#ffffff', 4); for (let i = 0; i < p.max; i++) heart(c, 42 + i * 34, 38, 12 * (p.hearts === 1 && i === 0 ? 1 + Math.sin(t * 9) * .15 : 1), i < p.hearts ? '#ff3c5f' : '#ded8ea', 3);
     const B = G.battery, low = B < 25 && G.turbo <= 0, bc = G.turbo > 0 ? '#ffc928' : B > 50 ? '#25c26e' : B > 25 ? '#ffb42e' : '#ff3c5f'; rr(c, 28, 62, 222, 32, 9, low && Math.sin(t * 12) > 0 ? '#ffd3da' : '#eeeaf6'); rr(c, 251, 71, 9, 14, 3, INK, 0); const bw = (G.turbo > 0 ? G.turbo / 7 : B / 100) * 214; if (bw > 3) rr(c, 32, 66, bw, 24, 6, bc, 0); bolt(c, 46, 78, 10, '#fff', 2.2); c.font = `17px ${FONT}`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = INK; c.fillText(G.turbo > 0 ? 'Turbo!' : `${Math.ceil(B)}%  ${G.V.name}`, 66, 79);
     // clock and progress
-    const s = Math.max(0, Math.ceil(G.time)), hot = s <= 30, q = hot ? 1 + Math.max(0, Math.sin(t * 7)) * .05 : 1; c.save(); c.translate(w / 2, 14); c.scale(q, q); rr(c, -112, 0, 224, 84, 18, hot ? '#ff5a3c' : '#ffc928', 4); c.fillStyle = hot ? '#fff' : INK; c.font = `38px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`, 0, 28); const done = G.cleaned / Math.max(1, G.cleaned + left); rr(c, -96, 54, 192, 18, 9, '#fff'); if (done > .02) rr(c, -93, 57, 186 * done, 12, 6, '#25c26e', 0); c.fillStyle = INK; c.font = `13px ${FONT}`; c.fillText(G.boss ? 'Dust Bunny King!' : `${left} ${left === 1 ? 'mess' : 'messes'} left`, 0, 64); c.restore();
+    const s = Math.max(0, Math.ceil(G.time)), hot = s <= 30, q = hot ? 1 + Math.max(0, Math.sin(t * 7)) * .05 : 1; c.save(); c.translate(tall ? w - 128 : w / 2, 14); c.scale(q, q); rr(c, -112, 0, 224, 84, 18, hot ? '#ff5a3c' : '#ffc928', 4); c.fillStyle = hot ? '#fff' : INK; c.font = `38px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`, 0, 28); const done = G.cleaned / Math.max(1, G.cleaned + left); rr(c, -96, 53, 192, 20, 10, '#fff'); if (done > .02) rr(c, -93, 56, 186 * done, 14, 7, '#25c26e', 0); c.fillStyle = INK; c.font = `${touch ? 16 : 13}px ${FONT}`; c.fillText(G.boss ? 'Dust Bunny King!' : `${left} ${left === 1 ? 'mess' : 'messes'} left`, 0, 64); c.restore();
     // map
-    const mw = 172, mk = mw / G.R.W, mh = G.R.H * mk, mx = w - mw - 18, my = h - mh - 18; rr(c, mx - 5, my - 5, mw + 10, mh + 10, 12, '#fffffff0', 4); c.fillStyle = '#cfc6e0'; for (const f of G.solid) c.fillRect(mx + f.x * mk, my + f.y * mk, f.w * mk, f.h * mk); el(c, mx + G.R.dock[0] * mk, my + G.R.dock[1] * mk, 6, 6, '#22b8e6', 1.5); for (const m of G.mess) Art.dot(c, mx + m.x * mk, my + m.y * mk, m.lvl >= 4 ? 4 : 2.8, m.lvl >= 4 ? '#3fa31c' : '#a4693b'); for (const e of G.foes) if (e.type !== 'brick') Art.dot(c, mx + e.x * mk, my + e.y * mk, 3.2, '#ff3c5f'); if (G.boss) Art.dot(c, mx + G.boss.x * mk, my + G.boss.y * mk, 7, '#ff3c5f'); star(c, mx + p.x * mk, my + p.y * mk, 8, '#ffd23f', 2);
+    const mw = touch ? 132 : 172, mk = mw / G.R.W, mh = G.R.H * mk, mx = !touch ? w - mw - 18 : tall ? 21 : w - mw - 134, my = !touch ? h - mh - 18 : tall ? 121 : 19; rr(c, mx - 5, my - 5, mw + 10, mh + 10, 12, '#fffffff0', 4); c.fillStyle = '#cfc6e0'; for (const f of G.solid) c.fillRect(mx + f.x * mk, my + f.y * mk, f.w * mk, f.h * mk); el(c, mx + G.R.dock[0] * mk, my + G.R.dock[1] * mk, 6, 6, '#22b8e6', 1.5); for (const m of G.mess) Art.dot(c, mx + m.x * mk, my + m.y * mk, m.lvl >= 4 ? 4 : 2.8, m.lvl >= 4 ? '#3fa31c' : '#a4693b'); for (const e of G.foes) if (e.type !== 'brick') Art.dot(c, mx + e.x * mk, my + e.y * mk, 3.2, '#ff3c5f'); if (G.boss) Art.dot(c, mx + G.boss.x * mk, my + G.boss.y * mk, 7, '#ff3c5f'); star(c, mx + p.x * mk, my + p.y * mk, 8, '#ffd23f', 2);
     // score and floor shine
-    rr(c, 16, h - 60, 236, 44, 14, '#ffffff', 4); c.fillStyle = INK; c.font = `18px ${FONT}`; c.textAlign = 'left'; c.fillText(`${G.score}`, 58, h - 37); star(c, 38, h - 38, 12, '#ffc928', 2.5); c.fillStyle = INK; c.textAlign = 'right'; c.fillText(`Shine ${shinePct()}%`, 240, h - 37);
+    c.save(); if (touch) c.translate(tall ? 154 : 0, 176 - h);
+    const sw = tall ? 204 : 236; rr(c, 16, h - 60, sw, 44, 14, '#ffffff', 4); c.fillStyle = INK; c.font = `18px ${FONT}`; c.textAlign = 'left'; c.fillText(`${G.score}`, 58, h - 37); star(c, 38, h - 38, 12, '#ffc928', 2.5); c.fillStyle = INK; c.textAlign = 'right'; c.fillText(`Shine ${shinePct()}%`, sw + 4, h - 37);
+    c.restore(); c.save(); if (touch) c.translate(tall ? 154 : 0, 276 - h);
     if (G.combo >= 2) { const u = clamp(G.comboT / 2.6, 0, 1); outlined(c, `${G.combo} in a row`, 134, h - 92, 24 + Math.min(8, G.combo * .6), G.combo >= 8 ? '#ff8a3c' : '#ffd23f'); rr(c, 74, h - 74, 120, 7, 3, '#2a1a4a88', 0); rr(c, 74, h - 74, 120 * u, 7, 3, '#ffd23f', 0); }
-    if (G.tip && G.state === 'play') { c.font = `21px ${FONT}`; const tw = c.measureText(G.tip.s).width + 48, k = Math.min(1, G.tip.t * 6, (4.5 - G.tip.t) * 6), ty = 116 - (1 - k) * 20; c.globalAlpha = clamp(k, 0, 1); rr(c, w / 2 - tw / 2, ty, tw, 46, 16, INK, 0); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(G.tip.s, w / 2, ty + 24); c.globalAlpha = 1; }
-    if (G.state === 'ready') { const n = G.ready > 1.6 ? 'Ready' : G.ready > .8 ? 'Set' : 'Clean!', u = (G.ready % .8) / .8; outlined(c, n, w / 2, h * .27, 78 + u * 34, n === 'Clean!' ? '#7dffb2' : '#ffd23f'); outlined(c, R_goal(), w / 2, h * .74, 24, '#fff'); }
-    if (G.banner) { outlined(c, G.banner.s, w / 2, h * .28, 58, '#ffd23f'); outlined(c, G.banner.sub, w / 2, h * .28 + 54, 21, '#fff'); }
-    if (G.state === 'win') outlined(c, 'All clean!', w / 2, h * .34, 88, '#7dffb2'); if (G.state === 'lose') outlined(c, G.why === 'time' ? 'Ding dong!' : 'All worn out!', w / 2, h * .34, 78, '#ff9ab0');
+    c.restore();
+    if (G.tip && G.state === 'play' && !(touch && G.banner)) { c.font = `21px ${FONT}`; const L = wrap(c, G.tip.s, w - 90), tw = Math.max(...L.map(l => c.measureText(l).width)) + 48, k = Math.min(1, G.tip.t * 6, (4.5 - G.tip.t) * 6), ty = (tall ? 262 : 116) - (1 - k) * 20; c.globalAlpha = clamp(k, 0, 1); rr(c, w / 2 - tw / 2, ty, tw, 18 + L.length * 28, 16, INK, 0); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; L.forEach((l, i) => c.fillText(l, w / 2, ty + 24 + i * 28)); c.globalAlpha = 1; }
+    if (G.state === 'ready') { const n = G.ready > 1.6 ? 'Ready' : G.ready > .8 ? 'Set' : 'Clean!', u = (G.ready % .8) / .8; outlined(c, n, w / 2, h * (tall ? .37 : touch ? .4 : .27), 78 + u * 34, n === 'Clean!' ? '#7dffb2' : '#ffd23f'); lines(c, R_goal(), w / 2, h * (tall ? .64 : touch ? .68 : .74), 24, '#fff', touch ? Math.min(w - 40, 520) : w); }
+    if (G.banner) { const y = h * (touch ? .37 : .28), m = touch && !tall ? w - 460 : w - 40; big(c, G.banner.s, w / 2, y, 58, '#ffd23f', m); lines(c, G.banner.sub, w / 2, y + 54, 21, '#fff', m); }
+    if (G.state === 'win') big(c, 'All clean!', w / 2, h * (touch ? .42 : .34), 88, '#7dffb2', w - 40); if (G.state === 'lose') big(c, G.why === 'time' ? 'Ding dong!' : 'All worn out!', w / 2, h * (touch ? .42 : .34), 78, '#ff9ab0', w - 40);
   }
   const R_goal = () => `Guests are coming! Clean up ${G.startCount} messes before the doorbell rings.`;
   return { input, start: o => start({ ...o, heroId: o.hero }), update, render, resize, view, result, blocked, finish, get G() { return G; }, stop() { G = null; Sound.vacuum(false); }, set onEnd(f) { onEnd = f; }, shinePct };
@@ -988,7 +1079,7 @@ const Game = (() => {
 
   // playing
   const cv = $('game'), ctx = cv.getContext('2d');
-  function play() { Sound.init(); Sound.pause(false); clearKeys(); show('play'); Game.resize(cv); Game.start(pickd); }
+  function play() { Sound.init(); Sound.pause(false); clearKeys(); show('play'); fit(); Game.start(pickd); }
   function pause(v) { if (v && screen === 'play' && Game.G && !Game.G.told) { clearKeys(); Sound.pause(true); show('pause'); } else if (!v && screen === 'pause') { clearKeys(); Sound.pause(false); show('play'); } }
   $('startBtn').onclick = play; $('restart').onclick = play; $('again').onclick = play; $('resume').onclick = () => pause(false); $('pauseBtn').onclick = () => pause(true);
   const label = () => { $('musicBtn').textContent = `Music ${Sound.musicOn ? 'on' : 'off'}`; $('sfxBtn').textContent = `Sounds ${Sound.sfxOn ? 'on' : 'off'}`; }; label();
@@ -1004,9 +1095,10 @@ const Game = (() => {
   };
 
   // keyboard
-  const K = {}, clearKeys = () => { for (const k in K) K[k] = false; mouse = false; }; let mouse = false;
+  const K = {}, clearKeys = () => { for (const k in K) K[k] = false; mouse = false; letGo(); }; let mouse = false; const fingers = new Map(), thumb = { x: 0, y: 0, vac: false };
   const MOVE = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' }, VAC = ['KeyF', 'KeyJ', 'KeyX', 'ShiftLeft', 'ShiftRight'];
   addEventListener('keydown', e => {
+    if (e.code in MOVE) setTouch(false);
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (screen === 'play') { if (e.code === 'Escape' || e.code === 'KeyP') { pause(true); return; } if (e.code in MOVE || e.code === 'Space' || VAC.includes(e.code)) e.preventDefault(); if (e.code === 'Space' && !e.repeat) Game.input.jump = true; K[e.code] = true; return; }
     if (screen === 'end' && document.activeElement === document.body) { e.preventDefault(); return; }
@@ -1019,8 +1111,31 @@ const Game = (() => {
     if (e.code === 'Enter' && document.activeElement.dataset && document.activeElement.dataset.id && !e.repeat) { e.preventDefault(); const n = { hero: () => show('vac'), vac: () => show('room'), room: () => { if (!locked(pickd.room)) play(); } }[screen]; Sound.init(); Sound.fx('click'); if (n) n(); }
   });
   addEventListener('keyup', e => { K[e.code] = false; }); addEventListener('blur', () => { clearKeys(); pause(true); }); document.addEventListener('visibilitychange', () => document.hidden && pause(true));
-  cv.addEventListener('pointerdown', () => { mouse = true; }); addEventListener('pointerup', () => { mouse = false; }); addEventListener('resize', () => { Game.resize(cv); logoReset(); });
-  function readKeys() { const d = k => Object.keys(MOVE).some(c => MOVE[c] === k && K[c]); Game.input.x = (d('r') ? 1 : 0) - (d('l') ? 1 : 0); Game.input.y = (d('d') ? 1 : 0) - (d('u') ? 1 : 0); Game.input.vac = mouse || VAC.some(k => K[k]); }
+  cv.addEventListener('pointerdown', e => { mouse = e.pointerType === 'mouse'; }); addEventListener('pointerup', () => { mouse = false; }); addEventListener('resize', () => { clearKeys(); fit(); logoReset(); });
+  function readKeys() { const d = k => Object.keys(MOVE).some(c => MOVE[c] === k && K[c]); Game.input.x = (d('r') ? 1 : 0) - (d('l') ? 1 : 0); Game.input.y = (d('d') ? 1 : 0) - (d('u') ? 1 : 0); Game.input.vac = mouse || thumb.vac || VAC.some(k => K[k]); if (thumb.x || thumb.y) { Game.input.x = thumb.x; Game.input.y = thumb.y; } }
+
+  // touch: the stick appears wherever the left thumb lands. A finger can slide between the two buttons.
+  const stick = $('stick'), knob = stick.firstChild, tVac = $('tVac'), tJump = $('tJump'), R = 50;
+  function setTouch(v) { if (v === Game.view.touch) return; Game.view.touch = v; document.body.classList.toggle('touch', v); if (!v) letGo(); fit(); }
+  function fit() { const s = getComputedStyle($('safe')), n = k => parseFloat(s[k]) || 0; Game.resize(cv, { l: n('paddingLeft'), r: n('paddingRight'), t: n('paddingTop'), b: n('paddingBottom') }); }
+  function letGo() { fingers.clear(); thumb.x = thumb.y = 0; thumb.vac = false; stick.className = ''; tVac.className = tJump.className = 'tb'; stick.style.cssText = knob.style.cssText = ''; }
+  const near = (el, e, m) => { const r = el.getBoundingClientRect(); return Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2) < r.width / 2 + m; };
+  function buttons(f, e) {
+    const jump = near(tJump, e, 12) && !near(tVac, e, 0); if (jump && !f.jump) Game.input.jump = true; f.jump = jump; if (near(tVac, e, 26) && !jump) f.vac = true; // sliding up to Jump keeps the vacuum running
+    const all = [...fingers.values()]; thumb.vac = all.some(q => q.vac); tVac.classList.toggle('on', thumb.vac); tJump.classList.toggle('on', all.some(q => q.jump));
+  }
+  function walk(f, e) {
+    let dx = e.clientX - f.x, dy = e.clientY - f.y, d = Math.hypot(dx, dy); if (d > R) { f.x += dx * (1 - R / d); f.y += dy * (1 - R / d); dx *= R / d; dy *= R / d; d = R; } // the stick follows a thumb that drifts
+    const m = Math.min(1, Math.max(0, (d - 7) / 20)); thumb.x = d ? dx / d * m : 0; thumb.y = d ? dy / d * m : 0;
+    stick.className = 'on'; stick.style.cssText = `left:${f.x - 62}px;top:${f.y - 62}px;bottom:auto`; knob.style.transform = `translate(${dx}px,${dy}px)`;
+  }
+  const pad = $('touch');
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); const f = { x: e.clientX, y: e.clientY }; fingers.set(e.pointerId, f); if (near(tVac, e, 26) || near(tJump, e, 12)) buttons(f, e); else if (e.clientX < innerWidth * .6 && ![...fingers.values()].some(q => q.walk)) { f.walk = true; walk(f, e); } });
+  pad.addEventListener('pointermove', e => { const f = fingers.get(e.pointerId); if (!f) return; if (f.walk) walk(f, e); else buttons(f, e); });
+  const lift = e => { const f = fingers.get(e.pointerId); if (!f) return; fingers.delete(e.pointerId); if (f.walk) { thumb.x = thumb.y = 0; stick.className = ''; stick.style.cssText = knob.style.cssText = ''; } else { f.vac = f.jump = false; const all = [...fingers.values()]; thumb.vac = all.some(q => q.vac); tVac.classList.toggle('on', thumb.vac); tJump.classList.toggle('on', all.some(q => q.jump)); } };
+  addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+  pad.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); document.addEventListener('gesturestart', e => e.preventDefault()); // no zooming or magnifier mid-game
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouch(true); }, true);
 
   // title: the logo starts filthy, and you can vacuum it clean with the mouse
   const lg = $('logo'), lc = lg.getContext('2d'); let dirt, clean, lm = null, lv = { x: 0, y: 0, a: 0 }, k = 1;
@@ -1048,7 +1163,7 @@ const Game = (() => {
     else if (screen === 'end' && last) { const c = $('endHero').getContext('2d'); c.clearRect(0, 0, 360, 280); c.save(); c.translate(140, 226 - (last.win ? Math.abs(Math.sin(T * 6)) * 20 : 0)); c.scale(1.85, 1.85); Art.hero(c, pickd.hero, { a: .3, t: T, vac: pickd.vac, dizzy: !last.win, air: last.win }); c.restore(); }
     requestAnimationFrame(frame);
   }
-  Game.resize(cv); show('title'); requestAnimationFrame(frame);
+  setTouch(matchMedia('(pointer: coarse)').matches); fit(); show('title'); requestAnimationFrame(frame);
 })();
 </script>
 </body>

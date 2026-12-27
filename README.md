@@ -1,6 +1,8 @@
 # Vacuum Hero
 
-Double-click `Vacuum Hero.html` to play. The whole game is in that one file, so you can copy it to another computer. It needs a keyboard, but no internet.
+Double-click `Vacuum Hero.html` to play. The whole game is in that one file, so you can copy it to another computer. It needs no internet.
+
+On a computer, play with the keyboard:
 
 | Key | What it does |
 | --- | --- |
@@ -8,6 +10,8 @@ Double-click `Vacuum Hero.html` to play. The whole game is in that one file, so 
 | Hold F or J (or the mouse button) | Vacuum |
 | Space | Jump. Land on toys, pets or Mom to clear them away |
 | Esc or P | Pause |
+
+On a phone or tablet, slide your left thumb to walk, hold Vacuum to clean and tap Jump to stomp. It works upright or sideways.
 
 Win a room by cleaning every mess before the clock runs out, then beat the Dust Bunny King.
 Stand on the blue pad to recharge. Eight stars in total unlock the Moon base.
