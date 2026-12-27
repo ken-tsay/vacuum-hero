@@ -43,7 +43,7 @@
 
   // playing
   const cv = $('game'), ctx = cv.getContext('2d');
-  function play() { Sound.init(); Sound.pause(false); clearKeys(); show('play'); Game.resize(cv); Game.start(pickd); }
+  function play() { Sound.init(); Sound.pause(false); clearKeys(); show('play'); fit(); Game.start(pickd); }
   function pause(v) { if (v && screen === 'play' && Game.G && !Game.G.told) { clearKeys(); Sound.pause(true); show('pause'); } else if (!v && screen === 'pause') { clearKeys(); Sound.pause(false); show('play'); } }
   $('startBtn').onclick = play; $('restart').onclick = play; $('again').onclick = play; $('resume').onclick = () => pause(false); $('pauseBtn').onclick = () => pause(true);
   const label = () => { $('musicBtn').textContent = `Music ${Sound.musicOn ? 'on' : 'off'}`; $('sfxBtn').textContent = `Sounds ${Sound.sfxOn ? 'on' : 'off'}`; }; label();
@@ -59,9 +59,10 @@
   };
 
   // keyboard
-  const K = {}, clearKeys = () => { for (const k in K) K[k] = false; mouse = false; }; let mouse = false;
+  const K = {}, clearKeys = () => { for (const k in K) K[k] = false; mouse = false; letGo(); }; let mouse = false; const fingers = new Map(), thumb = { x: 0, y: 0, vac: false };
   const MOVE = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' }, VAC = ['KeyF', 'KeyJ', 'KeyX', 'ShiftLeft', 'ShiftRight'];
   addEventListener('keydown', e => {
+    if (e.code in MOVE) setTouch(false);
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (screen === 'play') { if (e.code === 'Escape' || e.code === 'KeyP') { pause(true); return; } if (e.code in MOVE || e.code === 'Space' || VAC.includes(e.code)) e.preventDefault(); if (e.code === 'Space' && !e.repeat) Game.input.jump = true; K[e.code] = true; return; }
     if (screen === 'end' && document.activeElement === document.body) { e.preventDefault(); return; }
@@ -74,8 +75,31 @@
     if (e.code === 'Enter' && document.activeElement.dataset && document.activeElement.dataset.id && !e.repeat) { e.preventDefault(); const n = { hero: () => show('vac'), vac: () => show('room'), room: () => { if (!locked(pickd.room)) play(); } }[screen]; Sound.init(); Sound.fx('click'); if (n) n(); }
   });
   addEventListener('keyup', e => { K[e.code] = false; }); addEventListener('blur', () => { clearKeys(); pause(true); }); document.addEventListener('visibilitychange', () => document.hidden && pause(true));
-  cv.addEventListener('pointerdown', () => { mouse = true; }); addEventListener('pointerup', () => { mouse = false; }); addEventListener('resize', () => { Game.resize(cv); logoReset(); });
-  function readKeys() { const d = k => Object.keys(MOVE).some(c => MOVE[c] === k && K[c]); Game.input.x = (d('r') ? 1 : 0) - (d('l') ? 1 : 0); Game.input.y = (d('d') ? 1 : 0) - (d('u') ? 1 : 0); Game.input.vac = mouse || VAC.some(k => K[k]); }
+  cv.addEventListener('pointerdown', e => { mouse = e.pointerType === 'mouse'; }); addEventListener('pointerup', () => { mouse = false; }); addEventListener('resize', () => { clearKeys(); fit(); logoReset(); });
+  function readKeys() { const d = k => Object.keys(MOVE).some(c => MOVE[c] === k && K[c]); Game.input.x = (d('r') ? 1 : 0) - (d('l') ? 1 : 0); Game.input.y = (d('d') ? 1 : 0) - (d('u') ? 1 : 0); Game.input.vac = mouse || thumb.vac || VAC.some(k => K[k]); if (thumb.x || thumb.y) { Game.input.x = thumb.x; Game.input.y = thumb.y; } }
+
+  // touch: the stick appears wherever the left thumb lands. A finger can slide between the two buttons.
+  const stick = $('stick'), knob = stick.firstChild, tVac = $('tVac'), tJump = $('tJump'), R = 50;
+  function setTouch(v) { if (v === Game.view.touch) return; Game.view.touch = v; document.body.classList.toggle('touch', v); if (!v) letGo(); fit(); }
+  function fit() { const s = getComputedStyle($('safe')), n = k => parseFloat(s[k]) || 0; Game.resize(cv, { l: n('paddingLeft'), r: n('paddingRight'), t: n('paddingTop'), b: n('paddingBottom') }); }
+  function letGo() { fingers.clear(); thumb.x = thumb.y = 0; thumb.vac = false; stick.className = ''; tVac.className = tJump.className = 'tb'; stick.style.cssText = knob.style.cssText = ''; }
+  const near = (el, e, m) => { const r = el.getBoundingClientRect(); return Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2) < r.width / 2 + m; };
+  function buttons(f, e) {
+    const jump = near(tJump, e, 12) && !near(tVac, e, 0); if (jump && !f.jump) Game.input.jump = true; f.jump = jump; if (near(tVac, e, 26) && !jump) f.vac = true; // sliding up to Jump keeps the vacuum running
+    const all = [...fingers.values()]; thumb.vac = all.some(q => q.vac); tVac.classList.toggle('on', thumb.vac); tJump.classList.toggle('on', all.some(q => q.jump));
+  }
+  function walk(f, e) {
+    let dx = e.clientX - f.x, dy = e.clientY - f.y, d = Math.hypot(dx, dy); if (d > R) { f.x += dx * (1 - R / d); f.y += dy * (1 - R / d); dx *= R / d; dy *= R / d; d = R; } // the stick follows a thumb that drifts
+    const m = Math.min(1, Math.max(0, (d - 7) / 20)); thumb.x = d ? dx / d * m : 0; thumb.y = d ? dy / d * m : 0;
+    stick.className = 'on'; stick.style.cssText = `left:${f.x - 62}px;top:${f.y - 62}px;bottom:auto`; knob.style.transform = `translate(${dx}px,${dy}px)`;
+  }
+  const pad = $('touch');
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); const f = { x: e.clientX, y: e.clientY }; fingers.set(e.pointerId, f); if (near(tVac, e, 26) || near(tJump, e, 12)) buttons(f, e); else if (e.clientX < innerWidth * .6 && ![...fingers.values()].some(q => q.walk)) { f.walk = true; walk(f, e); } });
+  pad.addEventListener('pointermove', e => { const f = fingers.get(e.pointerId); if (!f) return; if (f.walk) walk(f, e); else buttons(f, e); });
+  const lift = e => { const f = fingers.get(e.pointerId); if (!f) return; fingers.delete(e.pointerId); if (f.walk) { thumb.x = thumb.y = 0; stick.className = ''; stick.style.cssText = knob.style.cssText = ''; } else { f.vac = f.jump = false; const all = [...fingers.values()]; thumb.vac = all.some(q => q.vac); tVac.classList.toggle('on', thumb.vac); tJump.classList.toggle('on', all.some(q => q.jump)); } };
+  addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+  pad.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); document.addEventListener('gesturestart', e => e.preventDefault()); // no zooming or magnifier mid-game
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouch(true); }, true);
 
   // title: the logo starts filthy, and you can vacuum it clean with the mouse
   const lg = $('logo'), lc = lg.getContext('2d'); let dirt, clean, lm = null, lv = { x: 0, y: 0, a: 0 }, k = 1;
@@ -103,5 +127,5 @@
     else if (screen === 'end' && last) { const c = $('endHero').getContext('2d'); c.clearRect(0, 0, 360, 280); c.save(); c.translate(140, 226 - (last.win ? Math.abs(Math.sin(T * 6)) * 20 : 0)); c.scale(1.85, 1.85); Art.hero(c, pickd.hero, { a: .3, t: T, vac: pickd.vac, dizzy: !last.win, air: last.win }); c.restore(); }
     requestAnimationFrame(frame);
   }
-  Game.resize(cv); show('title'); requestAnimationFrame(frame);
+  setTouch(matchMedia('(pointer: coarse)').matches); fit(); show('title'); requestAnimationFrame(frame);
 })();
