@@ -12,7 +12,7 @@ const HEROES = {
   rex:    { name: 'Rex',           tag: 'Kid in a dino suit',  perk: 'Stomps scare toys and pets away for longer', scare: 1.8 },
   luna:   { name: 'Luna',          tag: 'Witch without broom', perk: 'Floats down slowly after every jump',      float: 0.6 },
   sock:   { name: 'Captain Sock',  tag: 'Sock puppet pirate',  perk: 'Finds more batteries and hearts',          luck: 2 },
-  toasty: { name: 'Toasty 3000',   tag: 'Robot toaster',       perk: 'Recharges twice as fast',                  charge: 2 },
+  dabao:  { name: 'DaBao',         tag: 'Bear fan',            perk: 'Bear power! Recharges twice as fast',      charge: 2 },
 };
 
 // power: compared with how dirty a mess is (1 to 5). suck: cleaning per second. drain: battery % per second.
@@ -27,6 +27,7 @@ const MESS = {
   dust:     { name: 'Dust',            lvl: 1, hp: 6,  r: 18 },
   crumbs:   { name: 'Crumbs',          lvl: 1, hp: 8,  r: 18 },
   moondust: { name: 'Moon dust',       lvl: 1, hp: 8,  r: 20 },
+  leaves:   { name: 'Old leaves',      lvl: 1, hp: 8,  r: 20 },
   paper:    { name: 'Paper ball',      lvl: 2, hp: 14, r: 17 },
   mud:      { name: 'Muddy paws',      lvl: 2, hp: 12, r: 20 },
   hairball: { name: 'Hairball',        lvl: 2, hp: 14, r: 16 },
@@ -101,7 +102,37 @@ const ROOMS = {
         ['rover', 1850, 1000, 260, 150], ['rock', 2350, 760, 150, 100], ['rock', 1650, 1440, 180, 120], ['flag', 1250, 560, 50, 40], ['rock', 560, 1500, 140, 90], ['rock', 2300, 1400, 130, 90]],
     mess: { moondust: 14, slime: 9, sock: 6, pizza: 4, undies: 4, sandwich: 3, bin: 5 }, foes: { robot: 4, car: 2, dog: 1, cat: 1, mom: 1 },
   },
+  // These two are only in Mission mode.
+  park: {
+    name: 'Outdoor playground', W: 2600, H: 1700, time: 230, song: 'park', mission: 1,
+    floor: 'grass', c1: '#8fd45f', c2: '#84ca55', wall: '#8fdcff', wall2: '#5fb84a', trim: '#d9a868', dock: [1300, 940],
+    rugs: [],
+    f: [['oak', 120, 190, 150, 110], ['swings', 420, 230, 420, 90], ['oak', 1010, 180, 150, 110], ['climber', 1420, 240, 260, 190], ['bush', 1810, 185, 160, 70], ['oak', 2310, 190, 150, 110],
+        ['slide', 250, 640, 150, 260], ['sandbox', 610, 690, 360, 230], ['roundabout', 1660, 640, 250, 170], ['seesaw', 2060, 500, 320, 70], ['bench', 1170, 560, 220, 70], ['icecream', 2230, 790, 190, 110],
+        ['bush', 90, 1080, 160, 70], ['picnic', 330, 1250, 300, 150], ['springer', 860, 1200, 90, 60], ['springer', 1030, 1330, 90, 60], ['fountain', 1770, 1150, 270, 180], ['oak', 2330, 1190, 150, 110], ['bench', 1330, 1420, 220, 70], ['bush', 2120, 1520, 180, 70]],
+    mess: { leaves: 12, paper: 6, mud: 5, peel: 5, crumbs: 4, sandwich: 3, spill: 4, sock: 3, bin: 3 }, foes: { dog: 1, cat: 1, mom: 1, car: 2, brick: 3 },
+  },
+  ship: {
+    name: 'Space ship', W: 2700, H: 1700, time: 290, song: 'ship', gravity: 0.6, mission: 1,
+    floor: 'metal', c1: '#aab4d0', c2: '#9fa9c7', wall: '#4a5590', wall2: '#3f4980', trim: '#6effd0', dock: [1350, 860],
+    rugs: [['round', 1350, 860, 230, '#5b6ee1', '#7f8ff0']],
+    f: [['pod', 150, 185, 130, 160], ['pod', 330, 185, 130, 160], ['pod', 510, 185, 130, 160], ['console', 960, 170, 780, 110], ['capchair', 1290, 390, 120, 90], ['tank', 1950, 175, 120, 100], ['tank', 2120, 175, 120, 100], ['crates', 2440, 200, 170, 120],
+        ['reactor', 2170, 560, 230, 190], ['labtable', 520, 690, 360, 130], ['crates', 170, 880, 170, 120], ['garden', 330, 1290, 380, 130], ['bulk', 960, 1190, 60, 470], ['bulk', 1690, 1190, 60, 470], ['holo', 1960, 1120, 230, 150], ['crates', 1270, 1390, 170, 120], ['pod', 2420, 1290, 130, 160]],
+    mess: { moondust: 13, slime: 8, pizza: 5, sock: 5, undies: 3, sandwich: 3, crumbs: 5, bin: 5 }, foes: { robot: 3, car: 2, cat: 1, dog: 1, mom: 1, brick: 2 },
+  },
 };
+
+// Mission mode. shine: how clean the floor must be for the third star. tweak: changes to that difficulty for this mission. Winning one unlocks the next.
+const MISSIONS = [
+  { room: 'dad',  diff: 'easy',   level: 'Easy',   name: "Daddy's room",       shine: 50, goal: 'before Daddy gets home', late: 'Daddy is home!',      won: "Daddy's room is the tidiest room in the house." },
+  { room: 'park', diff: 'normal', level: 'Medium', name: 'Outdoor playground', shine: 60, tweak: { hearts: 6 }, goal: 'before the kids arrive',  late: 'The kids are here!',  won: 'The playground is ready for everybody.' },
+  { room: 'ship', diff: 'wild',   level: 'Hard',   name: 'Space ship',         shine: 85, tweak: { hearts: 6, foes: 1.2, time: .95 }, goal: 'before blast-off',        late: 'Blast-off time!',     won: 'You finished every mission. You are a real Vacuum Hero!' },
+];
+// Robot vacuums, one for each of the first two missions. They clean the floor and leave the messes to you.
+const BOTS = [
+  { name: 'Bip', color: '#3fdcae', dark: '#1d9c79' },
+  { name: 'Bop', color: '#ff9a3c', dark: '#cc6a12' },
+];
 
 const FOES = {
   brick: { r: 20, h: 22, toy: 1, pts: 50,  back: 0 },
