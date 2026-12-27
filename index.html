@@ -14,22 +14,28 @@
   <h1 class="sr">Vacuum Hero</h1>
   <canvas id="logo" aria-hidden="true"></canvas>
   <div class="foot">
-    <button class="big" data-go="hero">Play</button>
+    <button class="big" data-go="mode">Play</button>
     <p>The house is a mess and guests are on their way!</p>
   </div>
+</section>
+
+<section id="mode" class="screen">
+  <h2>How do you want to play?</h2>
+  <div id="modes" class="modes" role="group" aria-label="Ways to play"></div>
+  <nav><button data-go="title">Back</button></nav>
 </section>
 
 <section id="hero" class="screen">
   <h2>Pick your hero</h2>
   <div id="heroes" class="lineup" role="group" aria-label="Heroes"></div>
   <div class="info" aria-live="polite"><strong id="heroName"></strong><span id="heroPerk"></span></div>
-  <nav><button data-go="title">Back</button><button class="big" data-go="vac">Next</button></nav>
+  <nav><button data-go="mode">Back</button><button class="big" data-go="vac">Next</button></nav>
 </section>
 
 <section id="vac" class="screen">
   <h2>Pick your vacuum</h2>
   <div id="vacs" class="rack" role="group" aria-label="Vacuums"></div>
-  <nav><button data-go="hero">Back</button><button class="big" data-go="room">Next</button></nav>
+  <nav><button data-go="hero">Back</button><button class="big" data-go="place">Next</button></nav>
 </section>
 
 <section id="room" class="screen">
@@ -38,14 +44,27 @@
   <nav><button data-go="vac">Back</button><div id="diffs" class="diffs" role="group" aria-label="How hard"></div><button class="big" id="startBtn">Clean!</button></nav>
 </section>
 
+<section id="missions" class="screen">
+  <h2>Your missions</h2>
+  <div id="trail" class="trail" role="group" aria-label="Missions"></div>
+  <div class="info" aria-live="polite"><span id="missionInfo"></span></div>
+  <nav><button data-go="vac">Back</button><button class="big" id="missionBtn">Start mission</button></nav>
+</section>
+
+<section id="scene" class="screen">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <p id="sceneText" class="sr" aria-live="polite"></p>
+  <button class="big" id="sceneBtn">Next</button>
+</section>
+
 <section id="pause" class="screen over">
   <div class="panel">
     <h2>Paused</h2>
     <dl class="keys kbd"><dt>Arrows or WASD</dt><dd>Walk</dd><dt>F or J (hold)</dt><dd>Vacuum</dd><dt>Space</dt><dd>Jump and stomp</dd><dt>Esc or P</dt><dd>Pause</dd></dl>
     <dl class="keys thumbs"><dt>Slide left thumb</dt><dd>Walk</dd><dt>Hold Vacuum</dt><dd>Clean up</dd><dt>Tap Jump</dt><dd>Jump and stomp</dd></dl>
     <button class="big" id="resume">Keep cleaning</button>
-    <button id="restart">Start this room again</button>
-    <button data-go="room">Pick another room</button>
+    <button id="restart">Start again</button>
+    <button data-go="place" class="place"></button>
   </div>
 </section>
 
@@ -57,7 +76,7 @@
     <div id="stars" class="stars"></div>
     <dl id="stats" class="keys"></dl>
     <button class="big" id="again">Play again</button>
-    <div class="pair"><button data-go="room">Pick another room</button><button data-go="hero">Change hero</button></div>
+    <div class="pair"><button data-go="place" class="place"></button><button data-go="hero">Change hero</button></div>
   </div>
 </section>
 
@@ -68,6 +87,7 @@
 <script src="js/audio.js"></script>
 <script src="js/art.js"></script>
 <script src="js/game.js"></script>
+<script src="js/scenes.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

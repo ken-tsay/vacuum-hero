@@ -12,6 +12,8 @@ const Sound = (() => {
     dad:      { root: 60, scale: 'dorian', bpm: 112, lead: 'triangle', ch: [0,0,3,3,0,5,4,0], m: '7 . . 9 11 . 10 9 7 . 6 . 7 . . . 10 . . 12 14 . 13 12 10 . 9 . 10 . . . 14 . . 13 11 . 9 . 12 . 14 . 16 . 14 . 15 . 13 . 11 . 10 . 7 . 9 . 7 . . .' },
     basement: { root: 57, scale: 'harm',   bpm: 116, lead: 'square',   ch: [0,0,5,4,0,3,4,0], m: '7 . 11 . 10 . 9 . 7 . 8 . 9 . . . 5 . 7 . 5 . 4 5 4 . 6 . 8 . . . 7 9 11 14 . 11 9 . 10 12 14 17 . 14 12 . 11 . 13 . 15 . 13 . 14 . 11 . 7 . . .' },
     moon:     { root: 64, scale: 'lydian', bpm: 122, lead: 'triangle', ch: [0,1,0,1,5,4,1,0], m: '7 . . 8 9 . 11 . 10 . 8 . 5 . . . 9 . . 8 7 . 4 . 5 . 8 . 10 . . . 12 . 9 . 7 . 5 . 11 . 8 . 6 . 4 . 5 . 8 . 10 . 8 . 7 . . . 7 . . .' },
+    park:     { root: 57, scale: 'major',  bpm: 134, lead: 'triangle', ch: [0,3,4,0,5,3,4,0], m: '7 9 . 11 . 9 7 . 10 . 12 10 . 8 10 . 11 13 . 11 8 . 11 . 9 . 7 . 4 . . . 9 . 9 11 12 . 9 . 10 12 . 14 . 12 10 . 11 . 13 . 15 13 11 . 14 . 11 9 7 . . .' },
+    ship:     { root: 50, scale: 'dorian', bpm: 132, lead: 'square',   ch: [0,0,3,3,5,4,0,4], m: '14 . 11 . 9 11 . 7 14 . 16 . 14 . 11 . 17 . 14 . 12 14 . 10 17 . 15 . 14 . 12 . 16 . 14 12 . 9 12 . 15 . 13 11 . 8 11 . 14 . 11 9 7 . 9 11 13 . 11 . 15 . . .' },
     boss:     { root: 52, scale: 'minor',  bpm: 158, lead: 'sawtooth', ch: [0,0,5,6,0,0,3,4], m: '7 7 . 7 9 . 10 . 11 . 10 9 7 . . . 12 12 . 12 14 . 16 . 15 . 13 . 15 . . . 14 14 . 14 13 . 11 . 9 . 10 11 9 . 7 . 10 . 12 . 14 . 12 . 11 . 13 . 15 . . .' },
   };
   for (const k in SONGS) SONGS[k].m = SONGS[k].m.split(' ').map(x => x === '.' ? null : +x);
@@ -119,6 +121,10 @@ const Sound = (() => {
     thud(t) { tone(sfxBus, 'sine', 130, 36, t, 0.25, 0.7); noise(sfxBus, t, 0.14, 0.3, 'lowpass', 500); },
     win(t) { [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => { const d = [0, .12, .24, .36, .54, .66, .8][i]; tone(sfxBus, 'square', hz(67 + n), hz(67 + n), t + d, i === 6 ? 0.8 : 0.16, 0.14); tone(sfxBus, 'triangle', hz(55 + n), hz(55 + n), t + d, i === 6 ? 0.8 : 0.16, 0.25); }); noise(sfxBus, t + 0.8, 0.7, 0.15, 'highpass', 5000); },
     lose(t) { [7, 6, 5, 4].forEach((n, i) => tone(sfxBus, 'triangle', hz(60 + n), hz(60 + n - (i === 3 ? 5 : 0)), t + i * 0.22, i === 3 ? 0.8 : 0.2, 0.35)); },
+    beep(t, k = 0) { [0, 7, 4, 12].forEach((n, i) => tone(sfxBus, 'square', hz(79 - k * 5 + n), hz(79 - k * 5 + n + (i % 2 ? 2 : 0)), t + i * 0.09, 0.08, 0.11)); },
+    launch(t) { noise(sfxBus, t, 2.2, 0.5, 'lowpass', 200, 1600); tone(sfxBus, 'sawtooth', 50, 240, t, 2, 0.16, 0.2); },
+    whee(t) { tone(sfxBus, 'sine', 1100, 320, t, 0.7, 0.3, 0.03); },
+    tada(t) { [[0, 0.12], [0.16, 0.9]].forEach(([d, l]) => [0, 4, 7, 12].forEach(n => { tone(sfxBus, 'square', hz(67 + n), hz(67 + n), t + d, l, 0.07); tone(sfxBus, 'triangle', hz(55 + n), hz(55 + n), t + d, l, 0.16); })); noise(sfxBus, t + 0.16, 0.8, 0.16, 'highpass', 5000); },
     star(t, i = 0) { [0, 7, 12].forEach((n, k) => tone(sfxBus, 'triangle', hz(72 + i * 4 + n), hz(72 + i * 4 + n), t + k * 0.05, 0.3, 0.3)); },
   };
   return {

@@ -42,6 +42,32 @@ nav { margin-top: auto; display: flex; align-items: center; justify-content: spa
 .meter u { height: 16px; border: 3px solid var(--ink); border-radius: 5px; background: #fff; }
 .meter u.f { background: var(--c); }
 
+/* Map mode or Mission mode */
+#mode { background: #ffb3cf; }
+.modes { flex: 1; min-height: 0; width: min(1060px, 100%); display: grid; grid-template: minmax(0, 1fr) / 1fr 1fr; gap: 28px; }
+.modes button { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; padding: 0 0 18px; overflow: hidden; border-width: 5px; border-radius: 30px; font-size: 19px; }
+.modes canvas { flex: 1; min-height: 0; width: 100%; object-fit: contain; object-position: bottom; background: #59b7e8; border-bottom: 5px solid var(--ink); }
+.modes [data-mode=mission] canvas { object-position: center; background: #6b3fe0; }
+#modes button { padding: 0 0 14px; }
+.modes b { font-weight: 400; font-size: 34px; } .modes p { padding: 0 22px; line-height: 1.35; }
+/* the three missions */
+#missions { background: #6b3fe0; } #missions h2 { color: #fff; }
+.trail { flex: 1; min-height: 0; width: min(1120px, 100%); display: grid; grid-template: minmax(0, 1fr) / repeat(3, minmax(0, 1fr)); gap: 34px; position: relative; padding: 14px 6px 0; }
+.trail::before { content: ""; position: absolute; left: 8%; right: 8%; top: 42%; border-top: 10px dashed var(--sun); }
+.trail button { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 0; padding: 0 0 10px; border-width: 5px; border-radius: 26px; text-align: left; }
+.trail > button > canvas { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 20px 20px 0 0; border-bottom: 5px solid var(--ink); }
+.trail .num { position: absolute; left: -12px; top: -14px; width: 56px; height: 56px; display: grid; place-items: center; border: 5px solid var(--ink); border-radius: 50%; background: #fff; font-style: normal; font-size: 28px; }
+.trail b { font-weight: 400; } .trail > button > b { font-size: 25px; padding: 2px 16px 0; }
+.trail em { display: flex; justify-content: space-between; gap: 8px; padding: 0 16px; font-style: normal; font-size: 18px; } .trail em span { color: #d8cfe6; letter-spacing: 2px; } .trail em b { color: #f0a500; }
+.prize { display: flex; align-items: center; gap: 8px; margin: 0 12px; padding: 0 12px 0 4px; background: var(--cream); border-radius: 14px; font-size: 16px; } .prize canvas { width: 75px; height: 65px; flex: none; } .prize u { text-decoration: none; }
+.trail [aria-pressed=true] { background: var(--sun); outline: 6px solid #fff; } .trail [aria-pressed=true] em span { color: #d99a00; } .trail [aria-pressed=true] em b { color: #fff; -webkit-text-stroke: 1px var(--ink); }
+.trail [aria-disabled=true] { background: #cfc6e0; } .trail [aria-disabled=true] > canvas { filter: grayscale(1) brightness(.6); } .trail [aria-disabled=true] .prize { background: #e4deee; } .trail [aria-disabled=true] .prize canvas { filter: brightness(0) opacity(.45); }
+#missions .info { font-size: 17px; }
+/* short films */
+#scene { padding: 0; overflow: hidden; background: var(--grape); } #stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+#sceneBtn { position: absolute; right: max(28px, var(--r)); bottom: max(26px, var(--b)); }
+#scene.on ~ #tools { display: none; }
+
 #room { background: linear-gradient(#2a2366 0 14%, #59b7e8 14% 74%, #7a5437 74%); }
 #room h2 { color: #fff; }
 .house { flex: 1; min-height: 0; width: min(1080px, 100%); display: grid; grid-template: 1fr 1fr 1fr / 1fr 1fr 210px; gap: 9px; }
@@ -117,6 +143,12 @@ nav { margin-top: auto; display: flex; align-items: center; justify-content: spa
   .house [data-id=living] { grid-area: 3 / 1; } .house [data-id=kitchen] { grid-area: 3 / 2; } .house [data-id=basement] { grid-area: 4 / 1 / 5 / 3; }
   .house [data-id=moon] { grid-area: 1 / 2; height: 100%; width: auto; max-width: 100%; justify-self: center; } .house [data-id=moon] span { font-size: 13px; }
   .house span { font-size: 14px; padding: 3px 8px; } .house em { letter-spacing: 0; }
+  .modes { grid-template: repeat(2, minmax(0, 1fr)) / 1fr; gap: 14px; } .modes button { gap: 4px; padding-bottom: 10px; border-radius: 24px; font-size: 16px; } .modes b { font-size: 26px; } .modes p { padding: 0 12px; line-height: 1.25; }
+  .trail { grid-template: repeat(3, minmax(0, 1fr)) / 1fr; gap: 14px; padding: 6px 0 0 8px; } .trail::before { left: 50%; right: auto; top: 5%; bottom: 5%; border-top: 0; border-left: 10px dashed var(--sun); }
+  .trail button { display: grid; grid-template: auto auto auto / 36% 1fr; align-content: center; gap: 4px 0; padding: 0; overflow: visible; border-radius: 20px; }
+  .trail > button > canvas { position: absolute; inset: 0 auto 0 0; width: 36%; height: 100%; border-radius: 15px 0 0 15px; border-bottom: 0; border-right: 4px solid var(--ink); } .trail > button > :not(canvas, .num) { grid-column: 2; }
+  .trail .num { width: 40px; height: 40px; font-size: 20px; border-width: 4px; left: -10px; top: -9px; } .trail > button > b { font-size: 19px; padding: 0 12px; } .trail em { font-size: 15px; padding: 0 12px; } .prize { font-size: 14px; margin: 0 8px; line-height: 1.15; } .prize canvas { width: 50px; height: 43px; }
+  #missions .info { font-size: 14px; line-height: 1.25; } #sceneBtn { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(var(--b) + 22px); } #sceneBtn:active { transform: translate(-50%, 4px); }
   .goal { grid-area: 1 / 1; font-size: 12.5px; line-height: 1.25; padding: 7px 10px; align-self: center; border-radius: 14px; }
   #room .diffs { order: -1; width: 100%; } #room .diffs button { flex: 1; padding: 9px 4px; font-size: 17px; }
   .playing #tools { top: calc(var(--t) + min(88px, 21vw)); }
@@ -133,7 +165,11 @@ nav { margin-top: auto; display: flex; align-items: center; justify-content: spa
   .house { grid-template: repeat(3, minmax(0, 1fr)) / 1fr 1fr 170px; gap: 6px; } .house span { font-size: 13px; padding: 1px 8px; border-top-width: 3px; } .house button { border-width: 4px; }
   .house [data-id=dad] { border-top-left-radius: 26px; } .house [data-id=play] { border-top-right-radius: 26px; } .house [data-id=moon] { width: auto; height: 100%; justify-self: center; } .house [data-id=moon] span { font-size: 11px; bottom: 12%; border-bottom-width: 3px; }
   .goal { font-size: 12px; line-height: 1.3; padding: 6px 10px; border-radius: 12px; }
-  .rack, .house { margin-top: 6px; }
+  .rack, .house, .modes { margin-top: 6px; }
+  .modes { gap: 18px; } .modes button { gap: 2px; padding-bottom: 6px; border-radius: 20px; font-size: 14px; } .modes b { font-size: 21px; } .modes p { line-height: 1.2; }
+  .trail { gap: 22px; padding-top: 12px; } .trail button { gap: 2px; padding-bottom: 5px; border-radius: 18px; } .trail > button > canvas { border-radius: 13px 13px 0 0; border-bottom-width: 4px; } .trail .num { width: 38px; height: 38px; font-size: 19px; border-width: 4px; left: -9px; top: -11px; }
+  .trail > button > b { font-size: 17px; padding: 0 10px; } .trail em { font-size: 14px; padding: 0 10px; } .prize { font-size: 13px; margin: 0 7px; line-height: 1.1; border-radius: 10px; } .prize canvas { width: 38px; height: 33px; }
+  #missions .info { font-size: 12.5px; line-height: 1.2; max-width: calc(100% - 450px - var(--l) - var(--r)); }
   .panel { width: min(700px, 100%); grid-template-columns: 1fr 1fr; gap: 7px 20px; padding: 12px 20px; border-radius: 22px; align-items: center; } .panel p { font-size: 15px; line-height: 1.25; }
   #pause h2 { grid-column: 1 / 3; } #pause .keys { grid-area: 2 / 1 / 5 / 2; font-size: 15px; }  #pause button { grid-column: 2; }
   #endTitle { grid-area: 1 / 1; } #endText { grid-area: 2 / 1; } #endHero { grid-area: 3 / 1 / 5 / 2; } #stars { grid-area: 1 / 2 / 3 / 3; } #stats { grid-area: 3 / 2; } #again { grid-area: 4 / 2; } #end .pair { grid-area: 5 / 1 / 6 / 3; } .stars div::before { font-size: 42px; }
@@ -145,6 +181,7 @@ nav { margin-top: auto; display: flex; align-items: center; justify-content: spa
   .lineup canvas { width: min(100%, 11.5vh); } .info { padding: 5px 14px; font-size: 15px; } .info strong { font-size: 18px; }
   .rack { gap: 8px; } .rack button { gap: 2px 14px; padding: 4px 14px; } .rack b { font-size: 18px; } .rack p { font-size: 13px; line-height: 1.2; }
   .house { grid-template-rows: minmax(0, 2.1fr) repeat(3, minmax(0, 1fr)); gap: 6px; } .house span { font-size: 13px; padding: 1px 6px; white-space: nowrap; } .house [data-id=moon] span { white-space: normal; }
+  .trail { gap: 12px; } .trail button { gap: 1px 0; } .trail > button > b { font-size: 17px; } .trail em { font-size: 14px; } .prize { font-size: 12.5px; } .prize canvas { width: 38px; height: 33px; }
   .goal { font-size: 11.5px; line-height: 1.2; padding: 5px 9px; } .goal ul { margin-top: 3px; } #room .diffs button { padding: 6px 4px; font-size: 16px; }
   #end .panel { padding: 10px 16px; gap: 6px; } #end.over { padding-top: 10px; } .panel p { font-size: 15px; line-height: 1.25; } #endHero { width: 116px !important; height: 90px !important; } .stars div::before { font-size: 42px; } .pair button { font-size: 15px; padding: 7px 6px; }
 }
