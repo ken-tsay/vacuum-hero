@@ -154,9 +154,13 @@ const Sound = (() => {
     if (song === (SONGS[name] || null)) return;
     song = SONGS[name] || null; step = 0; nextT = ac.currentTime + 0.08;
   }
+  // Changing tune cuts off everything the old tune has already scheduled (a whole loop is queued
+  // ahead) by swapping in a new music bus. Tapping the same tune again restarts it.
   function setTune(id) {
     tune = id; STORE.vhTune = id; track = null; song = null;
-    if (ac) music(lastName);
+    if (!ac) return;
+    musicBus.disconnect(); musicBus = ac.createGain(); musicBus.gain.value = musicOn ? 0.62 : 0; musicBus.connect(master);
+    trackT = 0; music(lastName);
   }
 
   // ---- vacuum motor ----
