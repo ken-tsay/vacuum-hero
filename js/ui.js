@@ -12,7 +12,7 @@
   function show(name) {
     if (name === 'place') name = place();
     screen = name; document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === name)); document.body.classList.toggle('playing', name === 'play');
-    if (['title', 'mode', 'hero', 'vac', 'room', 'missions'].includes(name)) { Game.stop(); Sound.pause(false); if (Sound.state !== 'none') Sound.music('menu'); }
+    if (['title', 'mode', 'hero', 'vac', 'room', 'missions', 'tunes'].includes(name)) { Game.stop(); Sound.pause(false); if (Sound.state !== 'none') Sound.music('menu'); }
     if (name === 'room') house(); if (name === 'missions') trail(); document.querySelectorAll('.place').forEach(b => b.textContent = mode === 'mission' ? 'All missions' : 'Pick another room'); if (name === 'title') logoReset();
     const f = document.querySelector(`#${name} [aria-pressed=true]`) || document.querySelector(`#${name} .big`); if (name === 'end' || name === 'scene') { document.activeElement.blur(); setTimeout(() => screen === name && f.focus(), 1300); } // so mashing Space does not skip the results
     else if (f) f.focus({ preventScroll: true }); else if (document.activeElement) document.activeElement.blur();
@@ -20,6 +20,12 @@
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Sound.init(); if (screen !== 'play' && screen !== 'pause' && screen !== 'end' && screen !== 'scene' && !Sound.playing) Sound.music('menu'); setTimeout(() => Sound.fx('click'), 20); if (b.dataset.go) show(b.dataset.go); });
   function choose(box, key, val) { pickd[key] = val; box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === val)); save(); }
   function option(box, id, label) { const b = document.createElement('button'); b.dataset.id = id; b.setAttribute('aria-pressed', false); if (label) b.textContent = label; box.append(b); return b; }
+
+  // music tunes (Settings)
+  const TUNE_NAMES = { bounce: 'A. Bouncy square', box: 'B. Music box', marimba: 'C. Marimba', space: 'D. Space drift' };
+  function markTune() { $('tuneList').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tune === Sound.tune)); }
+  for (const id in TUNE_NAMES) { const b = document.createElement('button'); b.dataset.tune = id; b.textContent = TUNE_NAMES[id]; b.onclick = () => { Sound.setTune(id); markTune(); }; $('tuneList').append(b); }
+  markTune();
 
   // heroes
   const heroCv = {}, info = () => { const h = HEROES[pickd.hero]; $('heroName').textContent = h.name; $('heroPerk').textContent = h.perk; };

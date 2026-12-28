@@ -68,15 +68,95 @@ const Sound = (() => {
     noise(musicBus, t, off ? 0.03 : 0.05, off ? 0.03 : 0.06, 'highpass', 7500);
     if (pass) { const f = hz(deg(s, ch + [0, 2, 4, 7][st % 4]) + 12); tone(musicBus, 'square', f, f, t, len * 0.7, 0.018); }
   }
+
+  // ---- tunes the kids can pick in Settings (bounce = the game's own songs) ----
+  // Notes are MIDI numbers (60 is middle C). "60 2" means note 60 for two beats, "r 1" is a rest.
+  const TUNES = {
+    box: { bpm: 96, voices: [
+      { wave: 'bell', vol: .16, env: [.003, 1.2], notes: '76 1 79 1 81 1 79 1 76 1 74 1 72 2 74 1 76 1 79 1 76 1 74 1 72 1 69 2 72 1 74 1 76 1 74 1 72 2 r 2' },
+      { wave: 'sine', vol: .18, env: [.01, 1.6], notes: '60 2 55 2 57 2 52 2 53 2 48 2 55 2 50 2' } ] },
+    marimba: { bpm: 120, voices: [
+      { wave: 'pluck', vol: .2, env: [.002, .35], notes: '67 .5 72 .5 76 .5 72 .5 74 .5 77 .5 81 .5 77 .5 79 1 76 1 74 1 72 1 74 .5 77 .5 79 .5 81 .5 84 .5 81 .5 79 1 r 1' },
+      { wave: 'pluck', vol: .16, env: [.002, .6], notes: '36 1 43 1 41 1 43 1 36 1 43 1 45 1 41 1' } ] },
+    space: { bpm: 84, voices: [
+      { wave: 'pad', vol: .06, env: [.6, .4], notes: '60 4 57 4 53 4 55 4', chord: true },
+      { wave: 'triangle', vol: .17, env: [.01, .5], notes: '79 1 76 1 81 1 79 1 72 1 76 1 77 1 79 1 74 1 79 1 81 1 83 1 67 1 71 1 74 1 76 1' } ] },
+  };
+  for (const k in TUNES) for (const v of TUNES[k].voices) v.parsed = parseNotes(v.notes);
+  function parseNotes(str) {
+    const t = str.trim().split(/\s+/), out = [];
+    for (let i = 0; i < t.length; i += 2) out.push({ n: t[i] === 'r' ? null : +t[i], b: +t[i + 1] });
+    return out;
+  }
+  let tune = ['box', 'marimba', 'space'].includes(STORE.vhTune) ? STORE.vhTune : 'bounce';
+  let track = null, trackT = 0, lastName = 'menu';
+  const mtof = m => 440 * 2 ** ((m - 69) / 12);
+  function tuneTone(wave, f, t, dur, vol, env) {
+    if (wave === 'pad') {
+      for (const d of [-7, 0, 7]) {
+        const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d;
+        lp.type = 'lowpass'; lp.frequency.value = 900;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol / 3, t + env[0]);
+        g.gain.setValueAtTime(vol / 3, t + dur - env[1]); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+        o.connect(lp); lp.connect(g); g.connect(musicBus); o.start(t); o.stop(t + dur + .05);
+      }
+      return;
+    }
+    const end = t + Math.max(env[1], dur), o = ac.createOscillator(), g = ac.createGain();
+    if (wave === 'bell') { // a sine with a quieter, higher partial that dies quickly
+      const p = ac.createOscillator(), pg = ac.createGain();
+      p.type = 'sine'; p.frequency.value = f * 3.01;
+      pg.gain.setValueAtTime(vol * .35, t); pg.gain.exponentialRampToValueAtTime(0.0001, t + .5);
+      p.connect(pg); pg.connect(musicBus); p.start(t); p.stop(t + .6);
+    }
+    o.type = wave === 'bell' || wave === 'pluck' ? 'sine' : wave;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + env[0]);
+    g.gain.exponentialRampToValueAtTime(0.0008, end);
+    o.connect(g); g.connect(musicBus); o.start(t); o.stop(end + .05);
+  }
+  // Plays one loop of a tune from time t0 and returns its length in seconds.
+  function playTune(tr, t0) {
+    const beat = 60 / tr.bpm;
+    let len = 0;
+    for (const v of tr.voices) {
+      let t = t0;
+      for (const { n, b } of v.parsed) {
+        if (n !== null) {
+          const dur = b * beat * .92;
+          if (v.chord) for (const m of [n, n + 4, n + 7]) tuneTone('pad', mtof(m), t, dur, v.vol, v.env);
+          else tuneTone(v.wave, mtof(n), t, dur, v.vol, v.env);
+        }
+        t += b * beat;
+      }
+      len = Math.max(len, t - t0);
+    }
+    return len;
+  }
   function tick() {
+    if (track && !paused && ac.state === 'running') {
+      if (trackT < ac.currentTime - 0.3) trackT = ac.currentTime + 0.05;
+      while (trackT < ac.currentTime + 0.16) trackT += playTune(track, trackT);
+      return;
+    }
     if (!song || paused || ac.state !== 'running') return;
     if (nextT < ac.currentTime - 0.3) nextT = ac.currentTime + 0.05;
     while (nextT < ac.currentTime + 0.16) { const len = 15 / (song.bpm * speed); playStep(song, step++, nextT, len); nextT += len; }
   }
   function music(name) {
-    init(); if (!ac) return; speed = 1; paused = false;
+    init(); if (!ac) return; speed = 1; paused = false; lastName = name;
+    if (tune !== 'bounce' && name !== 'boss') { // the boss fight keeps its own song
+      if (track === TUNES[tune]) return;
+      song = null; track = TUNES[tune]; trackT = ac.currentTime + 0.08; return;
+    }
+    track = null;
     if (song === (SONGS[name] || null)) return;
     song = SONGS[name] || null; step = 0; nextT = ac.currentTime + 0.08;
+  }
+  function setTune(id) {
+    tune = id; STORE.vhTune = id; track = null; song = null;
+    if (ac) music(lastName);
   }
 
   // ---- vacuum motor ----
@@ -128,7 +208,8 @@ const Sound = (() => {
     star(t, i = 0) { [0, 7, 12].forEach((n, k) => tone(sfxBus, 'triangle', hz(72 + i * 4 + n), hz(72 + i * 4 + n), t + k * 0.05, 0.3, 0.3)); },
   };
   return {
-    init, music, vacuum, SONGS, FX,
+    init, music, setTune, vacuum, SONGS, FX,
+    get tune() { return tune; },
     fx(name, arg) { if (ac && ac.state === 'running' && sfxOn) FX[name](ac.currentTime + 0.001, arg); },
     speed(v) { speed = v; }, pause(v) { paused = v; if (v && motor) motor.g.gain.setTargetAtTime(0, ac.currentTime, 0.03); },
     toggleMusic() { musicOn = !musicOn; STORE.vhMusic = musicOn ? '1' : '0'; if (ac) musicBus.gain.value = musicOn ? 0.62 : 0; return musicOn; },
