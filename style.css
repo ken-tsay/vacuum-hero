@@ -44,6 +44,11 @@ nav { margin-top: auto; display: flex; align-items: center; justify-content: spa
 
 /* Map mode or Mission mode */
 #mode { background: #ffb3cf; }
+#tunes { background: #b9e9a6; }
+.tunes { display: grid; gap: 14px; width: min(560px, 100%); flex: 1; align-content: center; }
+.tunes button { font-size: 26px; padding: 16px 26px; text-align: left; }
+.tunes button[aria-pressed=true] { background: var(--sun); }
+.tuneNote { font-size: 19px; background: #fff; padding: 7px 18px; border-radius: 12px; }
 .modes { flex: 1; min-height: 0; width: min(1060px, 100%); display: grid; grid-template: minmax(0, 1fr) / 1fr 1fr; gap: 28px; }
 .modes button { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; padding: 0 0 18px; overflow: hidden; border-width: 5px; border-radius: 30px; font-size: 19px; }
 .modes canvas { flex: 1; min-height: 0; width: 100%; object-fit: contain; object-position: bottom; background: #59b7e8; border-bottom: 5px solid var(--ink); }
