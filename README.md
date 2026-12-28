@@ -47,7 +47,7 @@ On a phone or tablet:
 
 - Slide your left thumb anywhere on the left side to walk.
 - Hold the yellow **Vacuum** button to clean.
-- Tap the green **Jump** button to jump and stomp. A finger can slide from Vacuum to Jump and keep the vacuum running.
+- Tap the green **Jump** button to jump and stomp on toys, pets and Mom.
 - The game works held upright or sideways.
 
 ## File structure
